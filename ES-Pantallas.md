@@ -1,52 +1,49 @@
 # Pantallas
 
-Display Manager enumera las pantallas activas de Windows y aplica una topología de sesión para que el juego use la pantalla que te importa (típicamente la TV en un HTPC de sofá).
+Display Manager separa el **inventario de pantallas conectadas** de los **perfiles de pantalla**.
 
-## Identidad
+Ajustes -> Pantallas es solo para pantallas conectadas: identidad resuelta, nombres personalizados, visibilidad en Display Manager, Identificar y la opcion de layout en pantalla completa. El comportamiento al lanzar (HDR, frecuencia, resolucion, pantalla ausente) vive en Ajustes -> Al lanzar un juego. Los perfiles por juego y plataforma viven en Ajustes -> General.
 
-Las pantallas se identifican sobre todo por **EDID** e info de ruta CCD, no solo por rutas de instancia frágiles. Cuando Windows expone datos suficientes, la identidad aguanta mejor cambios de cable o GPU que el matching solo por nombre.
+## Perfiles de pantalla
 
-Si un dock, splitter o adaptador recorta el EDID, el matching puede caer a claves más débiles — Overview y Ajustes → Pantallas muestran lo resuelto.
+En Ajustes -> General -> Perfiles de pantalla, cada perfil puede definir:
 
-## Pantalla principal para juegos
+- Pantalla principal para juegos, o mantener la predeterminada de Windows.
+- Si se apagan otras pantallas al iniciar un juego.
+- Politica de pantalla ausente y pantalla de respaldo.
+- Valores de HDR, frecuencia y resolucion.
 
-En Ajustes → Pantallas:
+Los valores incluidos son **Solo TV** para una sesion solo en TV y **PC / Desktop** para el escritorio normal. Un perfil es el **predeterminado al lanzar** salvo que un perfil por juego o plataforma lo sobrescriba.
 
-- Elige la **pantalla principal para juegos**, o **Mantener la predeterminada de Windows** para no tocar la primaria del sistema.
-- Opcionalmente **apaga otras pantallas** al lanzar un juego (siempre se confirma en la prueba).
-- Renombra pantallas para Playnite, usa **Identificar** para ver una etiqueta en cada monitor y previsualiza la topología con los botones de prueba.
+## Layout en pantalla completa
 
-Overview y las cards de pantallas siguen en tiempo real la primaria configurada para juegos.
+En Pantallas, **Aplicar la distribucion de pantallas al entrar en pantalla completa** esta desactivado por defecto. Si lo activas, Playnite en pantalla completa usa la misma pantalla principal, apagado de otras y respaldo que al lanzar un juego. El layout se mantiene durante toda la sesion de pantalla completa para que los juegos no cambien de monitor entre uno y otro. Al volver al escritorio se restaura el layout anterior.
 
-## Override de pantalla por juego
+Uso tipico en el salon: TV como principal para juegos, apagar las demas, monitor del PC como respaldo si la TV esta apagada o desconectada.
 
-Menú contextual → Display Manager → Pantalla:
+## Menu contextual del juego
 
-- **Mantener configuración global** — usa Ajustes → Pantallas.
-- **Mantener la predeterminada de Windows** — deja la primaria de Windows en este juego.
-- Una pantalla conectada concreta — esa pantalla será la primaria solo para ese juego.
+Menu contextual de la biblioteca → **Display Manager**:
 
-## Frecuencia de refresco
+- **Pantalla** — heredar, mantener Windows, o elegir una pantalla conectada. Aqui aparecen los nombres personalizados de Ajustes.
+- **Otras pantallas** — heredar, apagar otras pantallas, o dejarlas encendidas para ese juego.
 
-Cuando está configurado en Ajustes → General → Frecuencia de refresco, Display Manager puede cambiar el refresh en la ruta de la pantalla principal para juegos (`ChangeDisplaySettingsEx`). Solo se listan las tasas que reporta esa pantalla a su resolución actual. La restauración vuelve al modo anterior con el snapshot / lease de RestoreHost.
+## Pantallas ausentes
 
-Override por juego: menú contextual → Display Manager → Frecuencia → **Mantener configuración global** o una política/tasa concreta.
+Ajustes -> Al lanzar un juego -> Pantalla ausente decide que ocurre si la pantalla preferida del perfil seleccionado no esta conectada: usar primaria de Windows, usar pantalla de respaldo, o avisar y continuar.
 
-## Qué cubre la restauración
+## Resolucion y frecuencia
 
-- Topología activa (rutas habilitadas / primaria según el snapshot).
-- Escritura HDR off en objetivos de sesión (ver [HDR](ES-HDR)).
-- Refresh rate si se cambió en la sesión.
+Resolucion para juegos se aplica tras el perfil de pantalla y antes de frecuencia/HDR. Las frecuencias son las que Windows reporta para la pantalla principal de juegos a la resolucion actual.
 
-## Qué no cubre (v1)
+El **retardo de asentamiento** en General -> Opciones espera tras cambios de distribucion, resolucion, frecuencia o HDR antes de continuar con el juego. Usalo para pantallas o AVRs que necesiten mas tiempo.
 
-- Mover la propia ventana Fullscreen de Playnite entre monitores.
-- Resoluciones personalizadas por juego más allá de la topología aplicada.
-- Upscalers, VRR, CEC.
-- Cambio de dispositivo de audio (usa [Audio Switcher](https://github.com/Naerian/playnite-nx-audio-switcher) si lo necesitas).
+## Prioridad
 
-## Diagnóstico
+1. Perfil por juego desde el menu contextual.
+2. Perfil por plataforma desde Ajustes -> General -> Perfiles por plataforma.
+3. Perfil de pantalla predeterminado y ajustes globales.
 
-- Overview lista pantallas resueltas y políticas de sesión.
-- Log de RestoreHost: `%TEMP%\PlayniteDisplayManager-RestoreHost.log`
-- Si la restauración parece colgada, comprueba que RestoreHost no esté retenido por un lease roto (log + Administrador de tareas).
+## Restauracion
+
+La restauracion devuelve la distribucion previa, cambios de resolucion/frecuencia hechos para la sesion y escritura HDR off en los objetivos. RestoreHost mantiene esta proteccion si Playnite se cierra de forma inesperada.
